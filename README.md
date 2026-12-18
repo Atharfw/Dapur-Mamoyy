@@ -22,12 +22,14 @@ dapur-mamoyy/
 │       └── generate-recipes/route.ts       tahap 2
 ├── components/                         tahap 3
 ├── lib/
+│   ├── types.ts                        tahap 2
 │   ├── compress-image.ts               tahap 2
 │   ├── storage.ts                      tahap 2
 │   ├── api-client.ts                   tahap 2
 │   └── server/
 │       ├── gemini.ts                   tahap 2
 │       ├── guard.ts                    tahap 2
+│       ├── sanitize.ts                 tahap 2
 │       └── rate-limit.ts               tahap 2
 ├── public/
 │   ├── manifest.json
