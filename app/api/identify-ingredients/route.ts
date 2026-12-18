@@ -45,6 +45,7 @@ export async function POST(req: Request) {
     return fail({ status: code === "kebesaran" ? 413 : 400, code });
   }
   if (!isPlainObject(body)) return fail({ status: 400, code: "ditolak" });
+  if (body.check === true) return json({ ok: true });
 
   const parts: ({ text: string } | { inlineData: { mimeType: string; data: string } })[] = [];
 

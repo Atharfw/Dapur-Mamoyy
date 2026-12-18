@@ -16,9 +16,24 @@ export async function askGeminiJson(options: {
   timeoutMs?: number;
 }): Promise<unknown> {
   const key = process.env.GEMINI_API_KEY;
-  const model = (process.env.GEMINI_MODEL ?? "").trim();
-  if (!key || !MODEL_PATTERN.test(model)) throw new GeminiError("belum_siap");
+  const main = (process.env.GEMINI_MODEL ?? "").trim();
+  const backup = (process.env.GEMINI_FALLBACK_MODEL ?? "").trim();
+  if (!key || !MODEL_PATTERN.test(main)) throw new GeminiError("belum_siap");
+  if (!backup || !MODEL_PATTERN.test(backup) || backup === main) return askModel(main, key, options, true);
+  try {
+    return await askModel(main, key, options, false);
+  } catch (e) {
+    if (!(e instanceof GeminiError) || e.code !== "sibuk") throw e;
+    return askModel(backup, key, options, false);
+  }
+}
 
+async function askModel(
+  model: string,
+  key: string,
+  options: { system: string; parts: Part[]; schema: Record<string, unknown>; temperature?: number; timeoutMs?: number },
+  retry: boolean,
+): Promise<unknown> {
   const send = (withSchema: boolean) =>
     fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST",
@@ -33,31 +48,41 @@ export async function askGeminiJson(options: {
           ...(withSchema ? { responseJsonSchema: options.schema } : {}),
         },
       }),
-      signal: AbortSignal.timeout(options.timeoutMs ?? 45_000),
+      signal: AbortSignal.timeout(options.timeoutMs ?? 25_000),
       cache: "no-store",
     });
 
+  const sendOnce = async (withSchema: boolean) => {
+    let res = await send(withSchema);
+    if (retry && (res.status === 503 || res.status === 500)) {
+      await new Promise((r) => setTimeout(r, 1500));
+      res = await send(withSchema);
+    }
+    return res;
+  };
+
   let response: Response;
   try {
-    response = await send(true);
+    response = await sendOnce(true);
     if (response.status === 400) {
       const detail = await response.text().catch(() => "");
       if (/responseJsonSchema|Unknown name|Invalid JSON payload/i.test(detail)) {
-        response = await send(false);
+        response = await sendOnce(false);
       } else {
-        console.error("gemini_http", 400, detail.slice(0, 500));
+        console.error("gemini_http", 400, model, detail.slice(0, 500));
         throw new GeminiError("gagal");
       }
     }
   } catch (e) {
     if (e instanceof GeminiError) throw e;
+    const err = e as { name?: string; message?: string; cause?: { code?: string } };
+    console.error("gemini_fetch", model, err?.name, err?.cause?.code ?? "", (err?.message ?? "").slice(0, 200));
     throw new GeminiError("sibuk");
   }
 
-  if (response.status === 429 || response.status === 503) throw new GeminiError("sibuk");
   if (!response.ok) {
-    console.error("gemini_http", response.status, (await response.text().catch(() => "")).slice(0, 500));
-    throw new GeminiError("gagal");
+    console.error("gemini_http", response.status, model, (await response.text().catch(() => "")).slice(0, 500));
+    throw new GeminiError(response.status === 429 || response.status === 503 ? "sibuk" : "gagal");
   }
 
   const payload = (await response.json().catch(() => null)) as {

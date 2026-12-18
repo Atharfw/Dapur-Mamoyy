@@ -11,6 +11,7 @@
   --color-daun-muda: #DCE8D3;
   --color-kunyit: #D9971E;
   --color-kunyit-muda: #F6E2B3;
+  --color-kunyit-tua: #8A5A06;
   --color-cabai: #A3311F;
   --color-cabai-muda: #F4D9D2;
 
@@ -169,4 +170,23 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+@keyframes goyang {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+
+@keyframes denyut {
+  0% { box-shadow: 0 0 0 0 rgb(47 107 58 / 0.45); }
+  100% { box-shadow: 0 0 0 28px rgb(47 107 58 / 0); }
+}
+
+@utility animate-goyang {
+  animation: goyang 1.1s ease-in-out infinite;
+  transform-origin: 50% 70%;
+}
+
+@utility animate-denyut {
+  animation: denyut 1.4s ease-out infinite;
 }

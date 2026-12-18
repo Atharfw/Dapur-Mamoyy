@@ -175,3 +175,21 @@ export function getFilters(): RecipeFilters {
 export function setFilters(filters: RecipeFilters) {
   write(KEYS.filters, filters);
 }
+
+const NOTE_KEY = "dapur-mamoyy:catatan";
+
+export function setPendingNote(note: string) {
+  try {
+    window.sessionStorage.setItem(NOTE_KEY, note.slice(0, 300));
+  } catch {}
+}
+
+export function takePendingNote(): string {
+  try {
+    const note = window.sessionStorage.getItem(NOTE_KEY) ?? "";
+    window.sessionStorage.removeItem(NOTE_KEY);
+    return note;
+  } catch {
+    return "";
+  }
+}

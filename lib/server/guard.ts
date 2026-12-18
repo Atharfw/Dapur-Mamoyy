@@ -41,7 +41,7 @@ function digest(value: string) {
 function sameOrigin(req: Request): boolean {
   const origin = req.headers.get("origin");
   if (!origin) return req.headers.get("sec-fetch-site") !== "cross-site";
-  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+  const host = req.headers.get("host");
   try {
     return new URL(origin).host === host;
   } catch {
@@ -51,7 +51,7 @@ function sameOrigin(req: Request): boolean {
 
 export function guardRequest(req: Request, maxBytes: number): GuardFailure | null {
   const expected = process.env.FAMILY_ACCESS_CODE ?? "";
-  if (expected.length < 8 || !process.env.GEMINI_API_KEY) {
+  if (expected.length < 12 || !process.env.GEMINI_API_KEY) {
     return { status: 503, code: "belum_siap" };
   }
 

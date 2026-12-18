@@ -41,6 +41,10 @@ async function post<T>(path: string, body: unknown, timeoutMs = 60_000): Promise
   return { ok: true, data: data as T };
 }
 
+export function checkFamilyCode() {
+  return post<{ ok: boolean }>("/api/identify-ingredients", { check: true }, 15_000);
+}
+
 export function identifyFromImage(base64Jpeg: string) {
   return post<IdentifyResult>("/api/identify-ingredients", { image: base64Jpeg });
 }

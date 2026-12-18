@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next } from "next/font/google";
+import { DaftarSW } from "@/components/DaftarSW";
 import "./globals.css";
 
 const atkinson = Atkinson_Hyperlegible_Next({
@@ -7,6 +8,7 @@ const atkinson = Atkinson_Hyperlegible_Next({
   weight: ["400", "700", "800"],
   variable: "--font-atkinson",
   display: "swap",
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
@@ -45,6 +47,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
           {children}
         </main>
+        <DaftarSW />
       </body>
     </html>
   );
